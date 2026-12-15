@@ -338,6 +338,46 @@ test('state catalog falls back to session query projections without the web cont
   assert.equal(catalog.sessions[0].title, '冷会话标题');
 });
 
+test('state catalog reads DSH 0.3 sessionProjections cached summaries', async () => {
+  const calls = [];
+  const ctx = {
+    logger: createLogger(),
+    workspaceRegistry: {
+      list: () => [{ id: 'ws-1', title: '项目', path: '/work/a', sessionIds: ['s1', 's2'] }],
+      archivedSessionIds: [],
+      pinnedSessionIds: [],
+    },
+    sessionQuery: {
+      listSessions: async () => [
+        { header: { id: 's1', cwd: '/work/a', createdAt: 2 } },
+        { header: { id: 's2', cwd: '/work/a', createdAt: 1, origin: 'subagent' } },
+      ],
+    },
+    sessionProjections: {
+      summaryKeys: () => new Set(['title', 'sessionListMetadata']),
+      getProjectionsFromCache: (header, keys, options) => {
+        calls.push({ id: header.id, keys, options });
+        if (options?.acceptLowerFormatVersion) return undefined;
+        if (header.id !== 's1') return undefined;
+        return {
+          values: {
+            title: '新缓存标题',
+            sessionListMetadata: { blank: false, lastPromptAt: null },
+          },
+        };
+      },
+    },
+    sessions: { get: () => undefined },
+    sessionTitle: { get: () => undefined },
+  };
+  const catalog = await buildCatalog(ctx, { mutedWorkspaces: [], mutedSessions: [] });
+  assert.deepEqual(catalog.sessions.map((row) => row.id), ['s1']);
+  assert.equal(catalog.sessions[0].title, '新缓存标题');
+  assert.equal(calls[0].id, 's1');
+  assert.deepEqual([...calls[0].keys], ['title', 'sessionListMetadata']);
+  assert.equal(calls.some((call) => call.options?.acceptLowerFormatVersion === true), true);
+});
+
 test('state catalog mirrors the DSH sidebar visibility rules', async () => {
   const { dir, cleanup } = await tempDir();
   try {

@@ -11,7 +11,7 @@ const CLIENT_PATH = join(import.meta.dirname, '..', 'lib', 'client.js');
  * @param {object} [options] - environment overrides.
  * @returns {Promise<{ exports: object, registrations: Array<object>, menus: Array<object>, opened: string[], history: Array<object> }>} bundle.
  */
-async function loadClient({ href = 'https://dsh.example/', state = { ok: true, mute: { workspaces: ['ws-1'], sessions: ['s1'] } }, primitives = null, notificationPermission = 'granted', sessions = [] } = {}) {
+async function loadClient({ href = 'https://dsh.example/', state = { ok: true, mute: { workspaces: ['ws-1'], sessions: ['s1'] } }, primitives = null, notificationPermission = 'granted', sessions = [], locale = 'zh' } = {}) {
   const source = await readFile(CLIENT_PATH, 'utf8');
   const registrations = [];
   const menus = [];
@@ -134,7 +134,7 @@ async function loadClient({ href = 'https://dsh.example/', state = { ok: true, m
     },
     inject: (_deps, callback) => callback(ctx),
     locale: {
-      getLocale: () => 'zh',
+      getLocale: () => locale,
       register: () => () => {},
       bind: () => (key) => key,
     },
@@ -174,6 +174,12 @@ async function loadClient({ href = 'https://dsh.example/', state = { ok: true, m
   await new Promise((resolve) => setTimeout(resolve, 10));
   return { exports, registrations, menus, opened, history, ctx, notifications, eventSources, fetches };
 }
+
+test('reads DSH 0.3 LocaleSnapshot active id for labels', async () => {
+  const bundle = await loadClient({ locale: { active: 'en', locales: [], revision: 1 } });
+  const section = bundle.registrations.find((entry) => entry.options?.name === 'settings.section');
+  assert.equal(section.options.label(), 'Notifications');
+});
 
 test('registers the Settings section plus the relocated Session mute surfaces', async () => {
   const bundle = await loadClient();

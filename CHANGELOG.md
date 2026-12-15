@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.5 — 2026-12-15
+
+- 兼容 DSH 0.3.x：`engines.dsh` 放宽为 `>=0.2.2-rc.1 <0.4.0-0`，并在兼容元数据中登记 `0.3.0-rc.2`。
+- 会话目录的底层兜底查询改用 DSH 0.3 的 `ctx.sessionProjections.getProjectionsFromCache()`（保留 0.2 的 `sessionProjectionCache.cachedSnapshot()` 回退），冷会话标题与空白会话过滤在 0.3 下继续生效。
+- 客户端语言检测兼容 DSH 0.3 的 `LocaleSnapshot`（`locale.getLocale()` 返回 `{ active }` 而非字符串），英文界面标签不再回退为中文。测试：112 / 112 通过，smoke 通过。
+
 ## 0.3.4 — 2026-11-25
 
 - 修复会话头部静音铃铛：颜色与宿主图标一致，补齐 hover 背景、焦点态与宿主 Tooltip 提示；按钮不再写内联透明度，避免覆盖主题对 `data-dsh-header-utility-fade` 的自动隐藏规则。测试：110 / 110 通过。

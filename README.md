@@ -7,7 +7,7 @@
 - 通知发送完全异步：任一渠道故障不会阻塞对话、工具调用或审批流程。
 - 配置页、测试推送、静音管理都在 DSH 的 **Settings → 通知** 中完成；页面使用顶部 Tab，把概览、推送渠道、通知规则、浏览器通知和静音管理分成五个独立工作区。
 
-当前版本 **0.3.4**：修复会话头部静音铃铛的颜色与交互，补齐 hover 状态和宿主 Tooltip 提示。
+当前版本 **0.3.5**：适配 DSH 0.3.x，会话目录与语言检测保持兼容。
 
 ![Bark Push 通知设置页（0.3.0，概览工作区，使用本地 mock 验证）](docs/settings-0.3.0.png)
 
@@ -41,7 +41,7 @@
 
 ### 2.1 DSH 插件形态
 
-当前环境是 `@deepseek-ai/dsh@0.2.2-rc.1`。DSH 的插件系统基于 Cordis：
+最初实现时的环境是 `@deepseek-ai/dsh@0.2.2-rc.1`，现已适配 DSH 0.3.x（验证基线 `0.3.0-rc.2`）。DSH 的插件系统基于 Cordis：
 
 - 插件是一个 ESM 包，导出 `name`、可选的 `inject`、可选的 `Config` 和 `apply(ctx, config)`。
 - 插件通过 profile 的 Loader 条目加载；`dsh plugin --profile <name> add <pkg>` 会把包加入 profile 依赖和 `dsh.profile.bundles`。
@@ -574,7 +574,7 @@ DSH_HOME=/tmp/dsh-bark-smoke dsh --profile web --no-open --port 3999
 
 验证结果：
 
-- DSH 0.2.2-rc.1 启动成功，插件 Loader 条目被组合进配置；
+- DSH 0.2.2-rc.1 与 0.3.0-rc.2 均能启动成功，插件 Loader 条目被组合进配置；
 - 客户端 bundle 出现在 `/plugins` 引导图中并被浏览器加载；
 - `/api/bark-push/state` 返回 `200`，配置字段正确、Device Key 为掩码；
 - Settings → **Bark 推送** 正常出现在导航中，内嵌管理页渲染成功（见顶部截图）；
@@ -613,8 +613,8 @@ DSH_HOME=/tmp/dsh-bark-smoke dsh --profile web --no-open --port 3999
 
 ### 10.1 已验证环境
 
-- `@deepseek-ai/dsh@0.2.2-rc.1`
-- Node.js `v24.22.2`（要求 `>=20.11`）
+- `@deepseek-ai/dsh@0.2.2-rc.1`、`@deepseek-ai/dsh@0.3.0-rc.2`
+- Node.js `v24.22.3`（要求 `>=20.11`）
 - Web profile：`@deepseek-ai/dsh-base` + `@deepseek-ai/dsh-web-app`
 - 客户端包：`dsh-client-ui-settings`、`dsh-client-ui-workspace`、`dsh-client-locale`
 
